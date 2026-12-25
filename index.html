@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intake Room — Concept demo</title><style>
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 56px}
+.concept{display:inline-block;font-size:13px;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
+h1{font-family:var(--display);line-height:1.02;margin:14px 0 10px;overflow-wrap:break-word}
+.lede{max-width:62ch;font-size:17px;opacity:.88;margin:0}
+.btn{border:0;border-radius:var(--r);padding:11px 18px;font-weight:700;background:var(--accent);color:var(--on);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{font-weight:650;font-size:14px;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);min-height:44px}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:4px}
+.toast{margin-top:16px;padding:14px 16px;border-radius:var(--r);background:var(--ink);color:var(--bg);display:none}
+.toast.show{display:block}
+small{opacity:.75}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+:root{--bg:#141c2b;--surface:#1d2940;--ink:#eef1f6;--accent:#c9a45c;--on:#141c2b;--line:#3a4a68;--focus:#ffd97a;--danger:#ff9d94;--r:10px;--display:Georgia,serif;--body:system-ui,sans-serif}
+h1{font-size:clamp(36px,5vw,58px);font-weight:500}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:30px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}.field{margin-bottom:16px}
+.score{font-family:var(--display);font-size:64px;line-height:1}.bar{height:10px;background:#0e1522;border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--accent);transition:width .35s}
+.case{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px}
+</style></head><body>
+<div class="wrap"><span class="concept">Concept demo · simulated data</span><h1>Intake Room</h1>
+<p class="lede">Law firm intake that triages itself. Answer four questions and the matter is scored, routed and added to the review queue.</p>
+<div class="grid"><form class="panel" id="form" novalidate><h2>New enquiry</h2>
+<div class="field"><label for="name">Client name</label><input id="name" autocomplete="name" placeholder="Full name"><div class="err" id="eName"></div></div>
+<div class="field"><label for="area">Practice area</label><select id="area"><option value="">Choose one</option><option value="18">Employment</option><option value="24">Family</option><option value="30">Property dispute</option><option value="12">Wills and probate</option></select><div class="err" id="eArea"></div></div>
+<div class="field"><label for="urgency">Deadline pressure</label><select id="urgency"><option value="5">No deadline yet</option><option value="20">Within a month</option><option value="38">Within a week</option><option value="50">Court date set</option></select></div>
+<div class="field"><label for="value">Estimated matter value</label><select id="value"><option value="4">Under $5k</option><option value="12">$5k to $25k</option><option value="22">Over $25k</option></select></div>
+<button class="btn" type="submit">Score and queue matter</button></form>
+<section class="panel"><h2>Triage result</h2><div class="score" id="score">—</div><div class="bar"><i id="bar" style="width:0%"></i></div><p id="route">Submit an enquiry to see routing.</p>
+<h3>Review queue</h3><div id="queue"></div></section></div></div>
+
+<script>
+const queue=[{n:'A. Whitfield',a:'Employment',s:72},{n:'J. Okafor',a:'Property dispute',s:88}];
+function renderQ(){document.getElementById('queue').innerHTML=queue.map(q=>'<div class="case"><span><strong>'+q.n+'</strong><br><small>'+q.a+'</small></span><span class="tag">Score '+q.s+'</span></div>').join('')}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();
+const name=document.getElementById('name').value.trim(),area=document.getElementById('area');
+document.getElementById('eName').textContent=name?'':'Please enter the client name.';
+document.getElementById('eArea').textContent=area.value?'':'Please choose a practice area.';
+if(!name||!area.value)return;
+const s=Math.min(100,+area.value+ +document.getElementById('urgency').value+ +document.getElementById('value').value);
+document.getElementById('score').textContent=s;document.getElementById('bar').style.width=s+'%';
+const route=s>=75?'Partner review today. Conflict check first, then a same-day call.':s>=50?'Associate review within two working days. Send the intake pack now.':'Standard queue. Send guidance notes and book a screening call.';
+document.getElementById('route').textContent=route;
+queue.unshift({n:name,a:area.options[area.selectedIndex].text,s});renderQ();e.target.reset();});
+renderQ();
+</script></body></html>
